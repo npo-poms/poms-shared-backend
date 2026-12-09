@@ -11,7 +11,7 @@ import org.elasticsearch.index.query.QueryBuilders;
 import org.junit.jupiter.api.Test;
 
 import nl.vpro.domain.media.Schedule;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 
 /**
  * @author Roelof Jan Koekoek
@@ -23,7 +23,7 @@ class ESMediaScoreBuilderTest {
     void score() {
         QueryBuilder scored = ESMediaScoreBuilder.score(QueryBuilders.matchAllQuery(), LocalDateTime.of(2017, 9, 13, 15, 12).atZone(Schedule.ZONE_ID).toInstant());
 
-        Jackson2TestUtil.assertThatJson(scored.toString()).isSimilarTo(
+        Jackson3TestUtil.assertThatJson(scored.toString()).isSimilarTo(
             """
                 {
                   "function_score" : {

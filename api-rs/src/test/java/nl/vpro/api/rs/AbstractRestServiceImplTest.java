@@ -14,11 +14,12 @@ import org.jboss.resteasy.spi.Dispatcher;
 import org.junit.jupiter.api.BeforeEach;
 
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import nl.vpro.api.rs.exception.*;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.jackson2.rs.JacksonContextResolver;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.jackson3.rs.JacksonContextResolver;
 import nl.vpro.rs.converters.DateParamConverterProvider;
 import nl.vpro.rs.converters.LocaleParamConverterProvider;
 
@@ -49,7 +50,7 @@ public abstract class AbstractRestServiceImplTest<T> {
 
     @BeforeEach
     public void setup() {
-        ContextResolver<ObjectMapper> contextResolver = new JacksonContextResolver();
+        ContextResolver<JsonMapper> contextResolver = new JacksonContextResolver();
         dispatcher.getProviderFactory().registerProviderInstance(contextResolver);
         dispatcher.getProviderFactory().registerProvider(DateParamConverterProvider.class);
         dispatcher.getProviderFactory().registerProvider(LocaleParamConverterProvider.class);
@@ -58,7 +59,7 @@ public abstract class AbstractRestServiceImplTest<T> {
         dispatcher.getProviderFactory().registerProvider(ProfileNotFoundExceptionMapper.class);
 
 
-        mapper = Jackson2Mapper.getInstance();
+        mapper = Jackson3Mapper.getInstance().mapper();
         dispatcher.getRegistry().addSingletonResource(getTestObject());
 
     }

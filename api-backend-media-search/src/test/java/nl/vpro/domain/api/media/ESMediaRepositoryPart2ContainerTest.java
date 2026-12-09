@@ -25,8 +25,8 @@ import org.junit.jupiter.api.*;
 import org.meeuw.collections.CloseableIterator;
 import org.meeuw.collections.FilteringIterator;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.node.ObjectNode;
 
 import nl.vpro.domain.Change;
 import nl.vpro.domain.api.*;
@@ -40,7 +40,7 @@ import nl.vpro.domain.media.support.OwnerType;
 import nl.vpro.domain.media.support.Workflow;
 import nl.vpro.domain.user.Broadcaster;
 import nl.vpro.domain.user.BroadcasterService;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.media.broadcaster.BroadcasterServiceLocator;
 import nl.vpro.media.domain.es.Common;
 
@@ -1071,16 +1071,16 @@ class ESMediaRepositoryPart2ContainerTest extends AbstractMediaESRepositoryConta
             }
             log.info("{} Indexed {} for {} ({})", mids.size(), object, object.getLastPublishedInstant(), object.getPredictions());
         }
-        //log.info(Jackson2Mapper.getPrettyInstance().writeValueAsString(object));
+        //log.info(Jackson3Mapper.getPrettyInstance().mapper().writeValueAsString(object));
 
 
         return object;
     }
 
-    static byte[] map(Object obj, Consumer<ObjectNode> consumer) throws JsonProcessingException {
-        ObjectNode jsonNode = Jackson2Mapper.getPublisherInstance().valueToTree(obj);
+    static byte[] map(Object obj, Consumer<ObjectNode> consumer) throws JacksonException {
+        ObjectNode jsonNode = Jackson3Mapper.getPublisherInstance().mapper().valueToTree(obj);
         consumer.accept(jsonNode);
-        return Jackson2Mapper.getPublisherInstance().writeValueAsBytes(jsonNode);
+        return Jackson3Mapper.getPublisherInstance().mapper().writeValueAsBytes(jsonNode);
 
     }
     static Consumer<ObjectNode> addPublishDate(Instant now){

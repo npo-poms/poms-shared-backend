@@ -25,11 +25,11 @@ import nl.vpro.domain.bind.AbstractJsonIterable;
 import nl.vpro.domain.media.*;
 import nl.vpro.domain.media.MediaType;
 import nl.vpro.domain.media.support.Workflow;
-import nl.vpro.jackson2.Jackson2Mapper;
-import nl.vpro.test.util.jackson2.Jackson2TestUtil;
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.test.util.jackson3.Jackson3TestUtil;
 import nl.vpro.util.ReflectionUtils;
 
-import static nl.vpro.test.util.jackson2.Jackson2TestUtil.assertThatJson;
+import static nl.vpro.test.util.jackson3.Jackson3TestUtil.assertThatJson;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
@@ -236,7 +236,7 @@ class ApiMediaFilterTest {
 
     @Test
     void segment() throws Exception {
-        Segment segment = Jackson2TestUtil.roundTrip(
+        Segment segment = Jackson3TestUtil.roundTrip(
             MediaTestDataBuilder.segment()
                 .midRef("ABC_DEF")
                 .mid("segment_mid")
@@ -593,7 +593,7 @@ class ApiMediaFilterTest {
         AbstractJsonIterable.DEFAULT_CONSIDER_JSON_INCLUDE.set(true);
 
         ApiMediaFilter.set(p);
-        Jackson2Mapper.getInstance().writeValue(NullWriter.INSTANCE, program);
+        Jackson3Mapper.getInstance().mapper().writeValue(NullWriter.INSTANCE, program);
 
     }
 

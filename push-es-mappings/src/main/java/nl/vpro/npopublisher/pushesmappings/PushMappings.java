@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import nl.vpro.elasticsearch.*;
 import nl.vpro.elasticsearchclient.ClientElasticSearchFactory;

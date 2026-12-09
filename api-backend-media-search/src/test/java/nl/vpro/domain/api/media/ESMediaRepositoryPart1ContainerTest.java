@@ -1,5 +1,6 @@
 package nl.vpro.domain.api.media;
 
+import tools.jackson.core.JacksonException;
 import lombok.extern.log4j.Log4j2;
 
 import java.io.IOException;
@@ -16,7 +17,7 @@ import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import nl.vpro.domain.api.*;
 import nl.vpro.domain.api.Order;
@@ -28,7 +29,7 @@ import nl.vpro.domain.user.Broadcaster;
 import nl.vpro.domain.user.Portal;
 import nl.vpro.elasticsearch.Constants;
 import nl.vpro.i18n.Displayable;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.logging.Log4j2OutputStream;
 import nl.vpro.media.domain.es.ApiMediaIndex;
 import nl.vpro.media.domain.es.ApiRefsIndex;
@@ -1777,7 +1778,7 @@ class ESMediaRepositoryPart1ContainerTest extends AbstractMediaESRepositoryConta
         assertThat(form.getFacets().getTitles().asMediaFacet()).isFalse();
 
         MediaSearchResult result  = target.find(null, form, 0, 0);
-        //Jackson2Mapper.getPrettyInstance().writeValue(System.out, form);
+        //Jackson3Mapper.getPrettyInstance().mapper().writeValue(System.out, form);
         assertThat(result.getTotal()).isEqualTo(3);
         assertThat(result.getFacets().getTitles()).hasSize(2);
         assertThat(result.getFacets().getTitles().get(0).getId()).isEqualTo("mainTitleswithA");
@@ -1896,7 +1897,7 @@ class ESMediaRepositoryPart1ContainerTest extends AbstractMediaESRepositoryConta
             .creationDate(LocalDateTime.of(2017, 10, 11, 10, 2))
         );
 
-        MediaForm form = Jackson2Mapper.getInstance().readValue("""
+        MediaForm form = Jackson3Mapper.getInstance().mapper().readValue("""
             {
                 "facets": {
                     "titles": [
@@ -2250,11 +2251,11 @@ class ESMediaRepositoryPart1ContainerTest extends AbstractMediaESRepositoryConta
 
     private void indexMediaObject(MediaObject object) {
         try {
-            byte[] bytes = Jackson2Mapper.getPublisherInstance().writeValueAsBytes(object);
+            byte[] bytes = Jackson3Mapper.getPublisherInstance().mapper().writeValueAsBytes(object);
             String indexName = indexHelpers.get(ApiMediaIndex.APIMEDIA).getIndexName();
             ObjectNode indexResponse = indexHelpers.get(ApiMediaIndex.APIMEDIA).index(object.getMid(), bytes);
             log.info("Indexed {} {} ({})", indexName, indexResponse.get(Constants.Fields.ID), object.getWorkflow());
-        } catch (IOException ioe) {
+        } catch (JacksonException ioe) {
             throw new RuntimeException(ioe);
         }
         refresh();

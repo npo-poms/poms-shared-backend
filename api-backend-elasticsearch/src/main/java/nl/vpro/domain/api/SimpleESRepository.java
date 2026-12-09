@@ -4,6 +4,7 @@
  */
 package nl.vpro.domain.api;
 
+import tools.jackson.core.JacksonException;
 import lombok.Getter;
 import lombok.extern.log4j.Log4j2;
 
@@ -135,7 +136,7 @@ public class SimpleESRepository<T extends Identifiable<I>, I extends Serializabl
     protected T unMap(String string) {
         try {
             return MAPPER.readValue(string, clazz);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             log.error(e.getMessage(), e);
             throw new RuntimeException(string + ":" + e.getMessage(), e);
         }

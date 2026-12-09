@@ -17,8 +17,8 @@ import javax.crypto.spec.SecretKeySpec;
 
 import jakarta.inject.Inject;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.springframework.stereotype.Service;
@@ -106,7 +106,7 @@ public class GTAAServiceImpl implements GTAAService {
         final JsonNode payload;
         try {
             payload = MAPPER.readTree(Decoders.BASE64URL.decode(parts[1]));
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             throw new MalformedJwtException("Couldn't parse JWS payload: " + e.getMessage(), e);
         }
         JsonNode iss = payload == null ? null : payload.get(Claims.ISSUER);

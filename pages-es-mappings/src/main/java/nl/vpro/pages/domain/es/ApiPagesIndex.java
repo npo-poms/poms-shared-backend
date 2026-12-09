@@ -3,7 +3,7 @@ import lombok.extern.log4j.Log4j2;
 
 import java.util.Arrays;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import nl.vpro.elasticsearch.ElasticSearchIndex;
 

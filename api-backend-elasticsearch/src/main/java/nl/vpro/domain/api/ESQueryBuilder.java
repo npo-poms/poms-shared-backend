@@ -433,7 +433,7 @@ public abstract class ESQueryBuilder {
         if (rangeMatchers != null) {
             BoolQueryBuilder sub = QueryBuilders.boolQuery();
 
-            for (DateRangeMatcher rangeMatcher : rangeMatchers) {
+            for (DateRangeMatcher rangeMatcher : rangeMatchers.asList()) {
                 applier.applyField(prefix, sub, rangeMatcher);
             }
             apply(booleanQuery, sub, rangeMatchers.getMatch());
@@ -449,7 +449,7 @@ public abstract class ESQueryBuilder {
         if (rangeMatchers != null) {
             BoolQueryBuilder sub = QueryBuilders.boolQuery();
 
-            for (DurationRangeMatcher rangeMatcher : rangeMatchers) {
+            for (DurationRangeMatcher rangeMatcher : rangeMatchers.asList()) {
                 applier.applyField(prefix, sub, rangeMatcher);
             }
             apply(booleanQuery, sub, rangeMatchers.getMatch());
@@ -464,7 +464,7 @@ public abstract class ESQueryBuilder {
         @NonNull FieldApplier<TextMatcher> applier) {
         if (textMatchers != null) {
             BoolQueryBuilder query = QueryBuilders.boolQuery();
-            for (TextMatcher matcher : textMatchers) {
+            for (TextMatcher matcher : textMatchers.asList()) {
                 applier.applyField(prefix, query, matcher);
             }
 
@@ -627,7 +627,7 @@ public abstract class ESQueryBuilder {
     protected static <MT extends MatchType, TM extends AbstractTextMatcher<MT>> void
     build(String prefix, BoolQueryBuilder booleanQueryBuilder, AbstractTextMatcherList<TM, MT> list, ESQueryBuilder.FieldApplier<TM> applier) {
         BoolQueryBuilder append = QueryBuilders.boolQuery();
-        for (TM matcher : list) {
+        for (TM matcher : list.asList()) {
             applier.applyField(prefix, append, matcher);
         }
         ESQueryBuilder.apply(booleanQueryBuilder, append, list.getMatch());

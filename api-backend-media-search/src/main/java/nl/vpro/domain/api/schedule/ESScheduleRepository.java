@@ -21,7 +21,7 @@ import org.meeuw.functional.Optionals;
 import org.meeuw.time.TimeUtils;
 import org.springframework.beans.factory.annotation.Value;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import nl.vpro.domain.api.*;
 import nl.vpro.domain.api.media.*;
