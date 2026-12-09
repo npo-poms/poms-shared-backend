@@ -38,9 +38,9 @@ import org.meeuw.functional.ReasonedPredicate;
 import org.springframework.jmx.export.annotation.ManagedAttribute;
 import org.springframework.jmx.export.annotation.ManagedResource;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
 
 import nl.vpro.domain.PublicationReason;
 import nl.vpro.domain.api.*;
@@ -810,7 +810,7 @@ public class ESMediaRepository extends AbstractESMediaRepository implements Medi
                     .map(jn -> {
                         try {
                             return LENIENT.treeToValue(jn, PublicationReason.class);
-                        } catch (JsonProcessingException e) {
+                        } catch (JacksonException e) {
                             log.warn(e.getMessage(), e);
                             return null;
                         }

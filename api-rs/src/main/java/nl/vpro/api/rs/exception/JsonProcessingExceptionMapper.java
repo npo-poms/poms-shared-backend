@@ -10,7 +10,7 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 
 import nl.vpro.api.rs.interceptors.RSReaderInterceptor;
 
@@ -23,10 +23,10 @@ import static jakarta.ws.rs.core.Response.Status.INTERNAL_SERVER_ERROR;
  */
 @Provider
 @Log4j2
-public class JsonProcessingExceptionMapper implements ExceptionMapper<JsonProcessingException> {
+public class JsonProcessingExceptionMapper implements ExceptionMapper<JacksonException> {
 
     @Override
-    public Response toResponse(JsonProcessingException exception) {
+    public Response toResponse(JacksonException exception) {
         if (RSReaderInterceptor.READEXCEPTION.get()) {
             return Response
                 .status(BAD_REQUEST)

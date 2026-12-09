@@ -6,7 +6,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import tools.jackson.core.JacksonException;
 
 import nl.vpro.domain.api.AbstractESRepositoryContainerTest;
 import nl.vpro.domain.api.SearchResultItem;
@@ -15,7 +15,7 @@ import nl.vpro.domain.media.support.Workflow;
 import nl.vpro.elasticsearch.Constants;
 import nl.vpro.elasticsearchclient.ElasticSearchIterator;
 import nl.vpro.elasticsearchclient.IndexHelper;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.logging.Log4j2Helper;
 import nl.vpro.media.domain.es.*;
 import nl.vpro.util.Truthiness;
@@ -56,8 +56,8 @@ public abstract class AbstractMediaESRepositoryContainerTest extends AbstractESR
         ElasticSearchIterator<MediaObject> i = new ElasticSearchIterator<>(staticClientFactory.get(),
             (jn) -> {
                 try {
-                    return Jackson2Mapper.getLenientInstance().treeToValue(jn.get(Constants.Fields.SOURCE), MediaObject.class);
-                } catch (JsonProcessingException e) {
+                    return Jackson3Mapper.getLenientInstance().mapper().treeToValue(jn.get(Constants.Fields.SOURCE), MediaObject.class);
+                } catch (JacksonException e) {
                     log.error(e.getMessage(), e);
                     return null;
                 }

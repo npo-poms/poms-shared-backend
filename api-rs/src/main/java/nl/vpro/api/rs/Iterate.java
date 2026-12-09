@@ -22,9 +22,10 @@ import org.meeuw.functional.ThrowingFunction;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import com.fasterxml.jackson.core.*;
+import tools.jackson.core.*;
+import tools.jackson.core.exc.JacksonIOException;
 
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.logging.Log4j2Helper;
 import nl.vpro.logging.simple.Level;
 import nl.vpro.poms.shared.ExtraHeaders;
@@ -38,14 +39,9 @@ import nl.vpro.util.ThreadPools;
 @Log4j2
 public class Iterate {
 
-    private static final Jackson2Mapper mapper = Jackson2Mapper.getInstance();
+    // Note: the max string length when reading ES responses used to be raised here to 50_000_000. The default of jackson 3 is 100_000_000 already.
+    private static final Jackson3Mapper mapper = Jackson3Mapper.getInstance();
 
-    static {
-        // this is the mapper used to read ES responses
-        Jackson2Mapper.getLenientInstance().getFactory()
-            .setStreamReadConstraints(StreamReadConstraints.builder().maxStringLength(50_000_000).build());
-        log.info("Set max string length of {} to 50_000_000", Jackson2Mapper.getLenientInstance().getFactory());
-    }
     /**
      * @param creator  Supplies an iterator of objects, which will be used to make json objects.
      *                 The JsonGenerator argument can be ignored, but it can also be used to write opening json
@@ -65,7 +61,7 @@ public class Iterate {
         final PipedInputStream pipedInputStream = new PipedInputStream();
         pipedInputStream.connect(pipedOutputStream);
 
-        final JsonGenerator jg = mapper.getFactory()
+        final JsonGenerator jg = mapper.mapper()
             .createGenerator(pipedOutputStream, JsonEncoding.UTF8);
 
         final org.meeuw.collections.CloseableIterator<T> iterator;
@@ -94,10 +90,11 @@ public class Iterate {
             SecurityContextHolder.setContext(context);
             try {
                 streamer.accept(iterator, jg);
-            } catch (IOException ioException) {
+            } catch (IOException | JacksonIOException ioException) {
+                final String message = String.valueOf(ioException.getMessage());
                 Log4j2Helper.log(log,
-                    ioException.getMessage().startsWith("Piped closed") ? Level.DEBUG: Level.WARN,
-                    ioException.getClass().getName() + ":" + ioException.getMessage()
+                    message.contains("Piped closed") ? Level.DEBUG: Level.WARN,
+                    ioException.getClass().getName() + ":" + message
                 );
             } catch (Exception e) {
                 log.error(e.getClass().getName() + ":" + e.getMessage(), e);
@@ -169,7 +166,7 @@ public class Iterate {
                 jg.writeRaw(c);
                 jg.flush();
                 return false;
-            } catch (IOException e) { // Client Aborted?
+            } catch (JacksonException e) { // Client Aborted?
                 log.warn(e.getClass().getName() + " " + e.getMessage());
                 return true;
             }
@@ -183,7 +180,7 @@ public class Iterate {
         @NonNull String forString) throws IOException {
 
         jg.writeStartObject();
-        jg.writeArrayFieldStart(fieldName);
+        jg.writeArrayPropertyStart(fieldName);
 
         final Instant start = Instant.now();
         long count = 0;
@@ -193,12 +190,12 @@ public class Iterate {
             while (i.hasNext()) {
                 try {
                     T mo = i.next();
-                    jg.writeObject(mo);
+                    jg.writePOJO(mo);
                     count++;
                     if (count % 5000 == 0) {
                         log.info("Streamed for {}, entries: {}, errors: {} (busy {})", forString, count, errors, Duration.between(start, Instant.now()));
                     }
-                } catch (IOException ioe) {
+                } catch (JacksonIOException ioe) {
                     log.warn("{}:{}", ioe.getClass().getName(), ioe.getMessage()); // e.g. Client Aborted
                     break;
                 } catch (Throwable t) {

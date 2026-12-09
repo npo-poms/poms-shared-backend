@@ -1,5 +1,6 @@
 package nl.vpro.semantic;
 
+import tools.jackson.databind.json.JsonMapper;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.logging.LoggingMeterRegistry;
 import lombok.Data;
@@ -15,7 +16,7 @@ import jakarta.annotation.PostConstruct;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 
 
 /**
@@ -26,9 +27,9 @@ import nl.vpro.jackson2.Jackson2Mapper;
 @Log4j2
 public class ApiVectorizationServiceImpl implements VectorizationService {
 
-    private static final Jackson2Mapper MAPPER = Jackson2Mapper.getInstance();
+    private static final JsonMapper MAPPER = Jackson3Mapper.getInstance().mapper();
 
-    protected static final Jackson2Mapper LENIENT = Jackson2Mapper.getLenientInstance();
+    protected static final JsonMapper LENIENT = Jackson3Mapper.getLenientInstance().mapper();
 
 
     private final HttpClient client;

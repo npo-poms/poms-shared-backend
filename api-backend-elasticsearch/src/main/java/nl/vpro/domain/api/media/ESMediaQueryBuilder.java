@@ -286,7 +286,7 @@ public class ESMediaQueryBuilder extends ESQueryBuilder {
         );
 
         if(searches.getRelations() != null) {
-            for(RelationSearch relationSearch : searches.getRelations()) {
+            for(RelationSearch relationSearch : searches.getRelations().asList()) {
                 relationQuery(prefix, relationSearch, booleanQuery);
 
             }

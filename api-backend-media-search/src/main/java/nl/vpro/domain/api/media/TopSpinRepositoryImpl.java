@@ -15,6 +15,9 @@ import jakarta.ws.rs.core.Response.Status.Family;
 import org.apache.commons.lang3.StringUtils;
 import org.jboss.resteasy.client.jaxrs.ResteasyClient;
 import org.jboss.resteasy.client.jaxrs.internal.ResteasyClientBuilderImpl;
+
+import nl.vpro.jackson3.Jackson3Mapper;
+import nl.vpro.jackson3.rs.JacksonContextResolver;
 import org.springframework.beans.factory.annotation.Value;
 
 import nl.vpro.domain.api.topspin.Recommendations;
@@ -79,7 +82,9 @@ public class TopSpinRepositoryImpl implements TopSpinRepository {
 
     protected synchronized  Client getTopSpinClient() {
         if (client == null) {
-            client = new ResteasyClientBuilderImpl().build();
+            client = new ResteasyClientBuilderImpl()
+                .register(new JacksonContextResolver(Jackson3Mapper.getLenientInstance()))
+                .build();
         }
         return client;
     }

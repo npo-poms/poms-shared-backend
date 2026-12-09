@@ -1,5 +1,6 @@
 package nl.vpro.domain.api;
 
+import tools.jackson.databind.json.JsonMapper;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -39,13 +40,13 @@ import org.meeuw.time.TimeUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jmx.export.annotation.ManagedAttribute;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
 
 import nl.vpro.elasticsearch.ElasticSearchIndex;
 import nl.vpro.elasticsearch.highlevel.HighLevelClientFactory;
 import nl.vpro.elasticsearchclient.ElasticSearchOpaqueId;
-import nl.vpro.jackson2.Jackson2Mapper;
+import nl.vpro.jackson3.Jackson3Mapper;
 import nl.vpro.util.ThreadPools;
 import static nl.vpro.media.domain.es.ApiMediaIndex.APIMEDIA;
 
@@ -60,8 +61,8 @@ public abstract class AbstractESRepository<T> {
 
     protected final HighLevelClientFactory factory;
 
-    protected static final Jackson2Mapper MAPPER = Jackson2Mapper.getInstance();
-    protected static final Jackson2Mapper LENIENT = Jackson2Mapper.getLenientInstance();
+    protected static final JsonMapper MAPPER = Jackson3Mapper.getInstance().mapper();
+    protected static final JsonMapper LENIENT = Jackson3Mapper.getLenientInstance().mapper();
 
 
     @Getter
@@ -205,7 +206,7 @@ public abstract class AbstractESRepository<T> {
         }
         try {
             return LENIENT.readValue(response.getSourceAsString(), clazz);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
     }
@@ -266,7 +267,7 @@ public abstract class AbstractESRepository<T> {
                             answerMap.put(response.getId(), item);
                         } catch (IllegalArgumentException iae) {
                             log.warn(iae.getMessage());
-                        } catch (JsonProcessingException e) {
+                        } catch (JacksonException e) {
                             log.error(e.getMessage(), e);
                         }
                     } else {
