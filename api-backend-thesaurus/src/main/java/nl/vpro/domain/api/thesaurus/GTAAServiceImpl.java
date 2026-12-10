@@ -111,7 +111,7 @@ public class GTAAServiceImpl implements GTAAService {
         }
         JsonNode iss = payload == null ? null : payload.get(Claims.ISSUER);
         Assert.isTrue(iss != null && iss.isTextual(), "no value for 'iss' available");
-        return iss.asText();
+        return iss.asString();
     }
 
     private byte[] keyFor(@NonNull String issuer) {
