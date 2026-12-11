@@ -13,7 +13,7 @@ jobs:
     env:
       MAVEN_ARGS: '--no-transfer-progress --color always'
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    if: startsWith(github.ref, 'refs/heads/REL-')
+    if: startsWith(github.ref, 'refs/heads/REL-') || github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
