@@ -31,15 +31,19 @@ jobs:
           git remote -v
           git config --global user.name "github $GITHUB_ACTOR"
           git config --global user.email "poms@mmprogrami.nl"
+          VERSION=`mvn -ntp help:evaluate -Dexpression=project.version -q -DforceStdout`
           VERSION_ARGS=""
-          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
-            # main carries a two-part version (e.g. 9.0-SNAPSHOT); release it as x.y.0, like branch.yml does for REL- branches
-            VERSION=`mvn -ntp help:evaluate -Dexpression=project.version -q -DforceStdout`
-            RELEASE_VERSION=`echo $VERSION | sed -r 's/-SNAPSHOT/.0/'`
-            DEVELOPMENT_VERSION=`echo $VERSION | gawk 'match($1, /([0-9]+)\.([0-9]+)([\.-])(.*)/, a) {print a[1]"."(a[2]+1)a[3]a[4]}'`
+          if [[ $VERSION =~ ^([0-9]+)\.([0-9]+)-SNAPSHOT$ ]]; then
+            # two-part version (main, e.g. 9.0-SNAPSHOT): release x.y.0, continue with x.y.1-SNAPSHOT
+            RELEASE_VERSION=${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.0
+            DEVELOPMENT_VERSION=${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.1-SNAPSHOT
             echo Releasing ${VERSION} as ${RELEASE_VERSION}. New development version: ${DEVELOPMENT_VERSION}
             VERSION_ARGS="-DreleaseVersion=${RELEASE_VERSION} -DdevelopmentVersion=${DEVELOPMENT_VERSION}"
+          elif [[ ! $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT$ ]]; then
+            echo "Unexpected version '${VERSION}'"
+            exit 1
           fi
+          # three-part version (x.y.z-SNAPSHOT): the release plugin's defaults release x.y.z and continue with x.y.(z+1)-SNAPSHOT
           mvn -U --batch-mode  -Darguments=-DskipTests  -DpushChanges=false ${VERSION_ARGS} release:prepare
           git push --atomic -v --follow-tags
           mvn -Pdeploy  --batch-mode -Darguments=-DskipTests release:perform
