@@ -2,9 +2,7 @@
 name: deploy release
 run-name: Deploying release by ${{ github.actor }} on ${{ github.ref_name }}
 on:
-  push:
-    tags:
-      - "*"
+  # Manual fallback only: release.yml already deploys in release:perform.
   workflow_dispatch:
 
 jobs:
